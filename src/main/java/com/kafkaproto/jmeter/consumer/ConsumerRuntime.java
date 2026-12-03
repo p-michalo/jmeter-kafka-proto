@@ -1,6 +1,7 @@
 package com.kafkaproto.jmeter.consumer;
 
 import com.google.protobuf.Descriptors.Descriptor;
+import com.kafkaproto.jmeter.common.KafkaLogging;
 import com.kafkaproto.jmeter.common.KafkaSettings;
 import com.kafkaproto.jmeter.common.ProtoSupport;
 import com.kafkaproto.jmeter.common.TopicSpec;
@@ -190,6 +191,7 @@ public final class ConsumerRuntime {
         if (running) {
             return;
         }
+        KafkaLogging.quietKafkaClients();
         settings.toProperties();   // fail once with a clear reason (credentials, truststore) instead of once per topic
         List<String> certs = settings.checkTrustStore();
         if (!certs.isEmpty()) {
@@ -240,6 +242,9 @@ public final class ConsumerRuntime {
                 Thread.currentThread().interrupt();
                 break;
             }
+        }
+        if (!readers.isEmpty()) {
+            LOG.info("Kafka consumer '{}' closed", name);
         }
         readers.clear();
     }
@@ -338,6 +343,8 @@ public final class ConsumerRuntime {
                 }
             } finally {
                 closeQuietly(c);
+                LOG.info("[{}] disconnected from {} ({} message(s) received)", spec.alias(), spec.topic(),
+                        store.totalReceived());
             }
         }
 
@@ -355,9 +362,7 @@ public final class ConsumerRuntime {
                 }
             }
             store.add(r.topic(), r.partition(), r.offset(), r.key(), json, r.timestamp(), headersOf(r));
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("[{}] received {}/{} key={}", spec.alias(), r.partition(), r.offset(), r.key());
-            }
+            KafkaLogging.received(spec.alias(), r.topic(), r.partition(), r.offset(), r.key(), json);
         }
 
         private void closeQuietly(Consumer<String, byte[]> c) {

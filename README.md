@@ -145,7 +145,7 @@ conflict with these.
 
 ```
 mvn package
-copy target\jmeter-kafka-proto-1.1.0.jar %JMETER_HOME%\lib\ext\
+copy target\jmeter-kafka-proto-1.1.1.jar %JMETER_HOME%\lib\ext\
 ```
 
 You can also download the jar from the GitHub release. Remove any older `jmeter-kafka-proto-*.jar` from `lib\ext`
@@ -180,6 +180,15 @@ The plugin has also been used against Strimzi clusters through a Kafka bridge.
 
 ## Changes
 
+- **1.1.1**
+  - the Kafka client logs (`org.apache.kafka`) are set to `WARN` when the first client of a test is created, so
+    jmeter.log has no ConsumerConfig / ProducerConfig dump per topic. JMeter property `kafkaproto.kafkaClientLogLevel`:
+    another level, or `keep`;
+  - one line per topic when a reader connects and when it disconnects (with the number of messages received);
+  - every message read is logged at once (logger `com.kafkaproto.jmeter.received`, INFO): alias, topic,
+    partition/offset, key, traceId and the JSON cut to `kafkaproto.log.receivedChars` (default 1000; 0 = none, -1 = all).
+    A message longer than `kafkaproto.log.largeMessageLimit` (default 524288 = 0.5 MB) is always cut to
+    `kafkaproto.log.largeMessageChars` (default 500).
 - **1.1.0**
   - trace-id matching (Jaeger/W3C) and record headers, both sent and received;
   - a `SEND TO` / `RECEIVE FROM` topic block in the sampler request;

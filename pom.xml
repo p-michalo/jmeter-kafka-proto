@@ -6,7 +6,7 @@
 
   <groupId>com.kafkaproto</groupId>
   <artifactId>jmeter-kafka-proto</artifactId>
-  <version>1.1.0</version>
+  <version>1.1.1</version>
   <packaging>jar</packaging>
   <name>JMeter Kafka Protobuf plugin</name>
   <description>Kafka consumer/producer config elements and samplers with JSON to/from Protobuf conversion for Apache JMeter</description>

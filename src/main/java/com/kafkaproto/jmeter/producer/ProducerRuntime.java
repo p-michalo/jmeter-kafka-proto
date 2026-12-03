@@ -2,6 +2,7 @@ package com.kafkaproto.jmeter.producer;
 
 import com.google.protobuf.Descriptors.Descriptor;
 import com.google.protobuf.InvalidProtocolBufferException;
+import com.kafkaproto.jmeter.common.KafkaLogging;
 import com.kafkaproto.jmeter.common.KafkaSettings;
 import com.kafkaproto.jmeter.common.ProtoSupport;
 import com.kafkaproto.jmeter.common.TopicSpec;
@@ -79,6 +80,7 @@ public final class ProducerRuntime {
         for (TopicSpec s : topics.values()) {
             proto.require(s.type());   // fail early on a wrong type name
         }
+        KafkaLogging.quietKafkaClients();
         Properties p = new Properties();
         p.put("client.id", "jmeter-kafkaproto-producer-" + name + "-" + System.nanoTime());
         p.put("acks", acks == null || acks.isBlank() ? "all" : acks.trim());
